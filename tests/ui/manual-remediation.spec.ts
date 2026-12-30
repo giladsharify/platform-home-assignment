@@ -1,4 +1,5 @@
 import { test, expect, log, RESOLVED_COMMENT } from '../shared';
+import { config } from '../config';
 
 test('analyst remediates and resolves an alert manually', async ({ page, api }) => {
   const drawer = page.getByRole('dialog');
@@ -8,8 +9,8 @@ test('analyst remediates and resolves an alert manually', async ({ page, api }) 
 
   await test.step('Log in', async () => {
     await page.goto('/login');
-    await page.getByLabel('Email Address').fill(process.env.ADMIN_USERNAME!);
-    await page.getByLabel('Password').fill(process.env.ADMIN_PASSWORD!);
+    await page.getByLabel('Email Address').fill(config.username);
+    await page.getByLabel('Password').fill(config.password);
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page).toHaveURL(/policies/);
   });
@@ -50,7 +51,7 @@ test('analyst remediates and resolves an alert manually', async ({ page, api }) 
     await section.click();
     await drawer.getByLabel('Remediation note').fill(note);
     await drawer.getByRole('button', { name: 'Remediate', exact: true }).click();
-    await expect(status).toHaveText('Awaiting User Verification', { timeout: 90_000 });
+    await expect(status).toHaveText('Awaiting User Verification', { timeout: config.timeouts.remediation });
     // The app closes this section after Remediate. Open it again to check the saved note.
     await expect(section).toHaveAttribute('aria-expanded', 'false');
     await section.click();

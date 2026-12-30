@@ -1,4 +1,5 @@
 import { test as base, expect, type APIRequestContext } from '@playwright/test';
+import { config } from './config';
 
 export const RESOLVED_COMMENT = 'Remediation verified successfully and issue is resolved';
 
@@ -37,7 +38,7 @@ export class ApiClient {
   }
 
   async login() {
-    const { ADMIN_USERNAME: username, ADMIN_PASSWORD: password } = process.env;
+    const { username, password } = config;
     if (!username || !password) {
       throw new Error('Set ADMIN_USERNAME and ADMIN_PASSWORD (see .env.example)');
     }
@@ -73,8 +74,8 @@ export class ApiClient {
     await expect
       .poll(async () => (await this.call<{ status: string }>('GET', `/api/scans/${id}`)).status, {
         message: `scan ${id} completes`,
-        intervals: [1_000],
-        timeout: 30_000,
+        intervals: [config.pollIntervals.scan],
+        timeout: config.timeouts.scan,
       })
       .toBe('COMPLETED');
   }
@@ -83,8 +84,8 @@ export class ApiClient {
     await expect
       .poll(async () => (await this.getAlert(id)).status, {
         message: `alert ${id} becomes ${status}`,
-        intervals: [2_000],
-        timeout: 90_000,
+        intervals: [config.pollIntervals.remediation],
+        timeout: config.timeouts.remediation,
       })
       .toBe(status);
   }
