@@ -61,9 +61,6 @@ export class ApiClient {
 
   async login() {
     const { username, password } = config;
-    if (!username || !password) {
-      throw new Error('Set ADMIN_USERNAME and ADMIN_PASSWORD (see .env.example)');
-    }
     const { token } = await this.call<{ token: string }>('POST', '/api/login', { username, password });
     this.token = token;
   }

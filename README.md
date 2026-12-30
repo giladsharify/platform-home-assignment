@@ -111,7 +111,7 @@ npx tsc                             # Type check of the tests
 npx playwright test --grep-invert @known-bug
 ```
 
-The UI tests take about 1 minute and the API tests about 3 minutes. The time changes, because the app uses random delays. Before the tests, the run checks that the app is ready. If it is not, the run stops with one clear message. Logs are printed in the terminal. A failed test also saves a trace, and a failed UI test saves a screenshot. You can open both from the report.
+The UI tests take about 1 minute and the API tests about 3 minutes. The time changes, because the app uses random delays. Before the tests, the run checks that the login is set and that the app is ready. If not, the run stops with one clear message. Logs are printed in the terminal. A failed test also saves a trace, and a failed UI test saves a screenshot. You can open both from the report.
 
 ### Test files
 
