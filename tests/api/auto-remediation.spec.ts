@@ -5,7 +5,9 @@ const knownDefect = {
   description: 'The app re-detects a resolved auto-remediated alert on purpose. The last step must fail.',
 };
 
-test('auto-remediated alert is not re-detected by the next scan', { annotation: knownDefect }, async ({ api }, testInfo) => {
+const details = { tag: '@expected-failure', annotation: knownDefect };
+
+test('auto-remediated alert is not re-detected by the next scan', details, async ({ api }, testInfo) => {
   const alert = await test.step('Scan and find an active alert with Auto Remediate ON', async () => {
     const scan = await api.startScan();
     await api.waitForScan(scan.id);

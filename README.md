@@ -102,9 +102,13 @@ npx playwright test --project=api   # API tests: 3 pass, 1 fails on purpose
 npx playwright show-report          # HTML report of the last run
 ```
 
-**The auto-remediation API test must fail.** It fails at the last assertion because the app re-detects a resolved alert.
+**The auto-remediation API test must fail.** It fails at the last step because the app re-detects a resolved alert. The report shows it with the tag `@expected-failure`. To run only the tests that must pass:
 
-Each run takes about 20 seconds to 2 minutes, because the app uses random delays. Logs are printed in the terminal. A failed test also saves a trace, which you can open from the report.
+```bash
+npx playwright test --grep-invert @expected-failure
+```
+
+Each run takes about 20 seconds to 2 minutes, because the app uses random delays. Logs are printed in the terminal. A failed test also saves a trace, and a failed UI test saves a screenshot. You can open both from the report.
 
 ### Test files
 
@@ -112,7 +116,9 @@ Each run takes about 20 seconds to 2 minutes, because the app uses random delays
 ├── playwright.config.ts                    # ui and api projects, report, timeouts
 ├── AUTOMATION_APPROACH.md                  # Design and tradeoffs
 └── tests/
+    ├── config.ts                           # URLs, login and timeouts, read from .env
     ├── shared.ts                           # API client, api fixture, logging
+    ├── ui/components.ts                    # Alerts table, alert drawer, reset dialog
     ├── ui/manual-remediation.spec.ts       # Manual remediation flow
     ├── api/auto-remediation.spec.ts        # Auto-remediation and rescan flow
     └── api/negative.spec.ts                # Invalid requests are rejected
