@@ -22,6 +22,14 @@ test('auto-remediated alert is not re-detected by the next scan', details, async
     await api.waitForAlertStatus(alert.id, 'REMEDIATED_WAITING_FOR_CUSTOMER');
   });
 
+  await test.step('Verify in the audit that the system did the remediation', async () => {
+    const audit = await api.getAudit(alert.id); // newest first
+    expect(audit.reverse().map((e) => `${e.actorType}: ${e.fromValue} -> ${e.toValue}`)).toEqual([
+      'SYSTEM: OPEN -> REMEDIATION_IN_PROGRESS',
+      'SYSTEM: REMEDIATION_IN_PROGRESS -> REMEDIATED_WAITING_FOR_CUSTOMER',
+    ]);
+  });
+
   await test.step('Resolve the alert and add a comment', async () => {
     await api.updateStatus(alert.id, 'RESOLVED');
     await api.addComment(alert.id, RESOLVED_COMMENT);

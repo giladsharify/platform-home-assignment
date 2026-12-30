@@ -24,7 +24,7 @@ The tests run with one worker. See [Parallel execution](#parallel-execution) for
 - **UI:** what the user sees and does. The test checks the status, assignee, note, comment and Reset Data in the browser.
 - **API:** backend rules and data. The rescan check compares `policyId` and `assetId`, which is exact and fast through REST.
 
-The UI test uses the API only to prepare data, wait for the scan and clean up.
+The UI tests use the API only to prepare data, wait for the scan and clean up. These calls go directly to the backend, not through the web server.
 
 ## Asynchronous status changes
 

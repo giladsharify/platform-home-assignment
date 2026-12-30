@@ -13,6 +13,8 @@ export type Alert = {
   comments?: { message: string }[];
 };
 
+export type AuditEvent = { fromValue: string; toValue: string; actorType: 'USER' | 'SYSTEM' };
+
 export function log(level: 'info' | 'error', message: string) {
   console[level](`${new Date().toISOString()} [${level.toUpperCase()}] ${message}`);
 }
@@ -44,7 +46,8 @@ export class ApiClient {
 
   private async call<T>(method: string, path: string, data?: object, quiet = false): Promise<T> {
     const headers = this.token ? { Authorization: `Bearer ${this.token}` } : undefined;
-    const response = await this.request.fetch(path, { method, headers, data }).catch((error) => {
+    // The full URL goes directly to the backend. In UI tests, baseURL is the web server.
+    const response = await this.request.fetch(`${config.apiUrl}${path}`, { method, headers, data }).catch((error) => {
       const message = `${method} ${path} -> no response. Is the app running? (docker compose up -d)`;
       log('error', message);
       throw new Error(`${message}\n${error.message}`);
@@ -105,7 +108,7 @@ export class ApiClient {
   }
 
   getAudit(id: string) {
-    return this.call<{ fromValue: string; toValue: string }[]>('GET', `/api/alerts/${id}/audit`);
+    return this.call<AuditEvent[]>('GET', `/api/alerts/${id}/audit`);
   }
 
   createPolicy(policy: object) {

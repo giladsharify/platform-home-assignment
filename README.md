@@ -103,7 +103,7 @@ npx playwright show-report          # HTML report of the last run
 npx tsc                             # Type check of the tests
 ```
 
-**Note:** `npm run test:ui` does not run the UI tests. It opens the Playwright UI mode, a tool to run and debug tests by hand.
+**Note:** `npm run test:ui` does not run the UI tests. It opens the Playwright UI mode, a tool to run and debug tests by hand. To run the UI tests, use `npm run test:ui:run`.
 
 **The auto-remediation API test must fail.** It fails at the last step because the app re-detects a resolved alert. The report shows it with the tag `@known-bug`. To run only the tests that must pass:
 
