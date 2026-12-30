@@ -7,8 +7,10 @@
 | `playwright.config.ts` | Two projects, `ui` and `api`, that run independently |
 | `tests/config.ts` | URLs, login and timeouts, in one place |
 | `tests/global-setup.ts` | Checks the login settings and the API health once, before all tests |
-| `tests/shared.ts` | API client, `api` fixture, logging and shared data |
-| `tests/ui/components.ts` | Component objects: alerts table, alert drawer, reset dialog |
+| `tests/fixtures.ts` | Gives each test its API client and page objects, and cleans the data |
+| `tests/clients/` | API classes: `ApiClient`, `HttpClient`, `ScansClient`, `AlertsClient`, `PoliciesClient` |
+| `tests/pages/` | UI classes: `LoginPage`, `ScansPage`, `AlertsPage`, `AlertDrawer`, `ResetDialog` |
+| `tests/utils/` | Types, logger and alert helpers |
 | `tests/ui/manual-remediation.spec.ts` | Manual remediation flow, through the browser |
 | `tests/api/auto-remediation.spec.ts` | Auto-remediation and rescan flow, through REST |
 | `tests/ui/negative.spec.ts` | Failed login, and the disabled Remediate button |
@@ -18,6 +20,21 @@
 | `tests/api/negative.spec.ts` | Invalid requests: login, token, unknown ID, forbidden actions, empty comment |
 
 The tests run with one worker. See [Parallel execution](#parallel-execution) for the reason.
+
+## Class design
+
+Each class has one responsibility. The classes use composition, not inheritance.
+
+- **`ApiClient`** is the entry point to the API. It creates one `HttpClient` and gives it to `ScansClient`, `AlertsClient` and `PoliciesClient`. One login is enough for all of them.
+- **`HttpClient`** sends the requests of all the clients. The token and the `send` method are private, so each call through the client gets the same log and the same error handling.
+- **Page objects** hold the locators and the actions of one page. `AlertsPage` contains the `AlertDrawer`, because the drawer opens from the alerts table.
+- **`fixtures.ts`** creates the objects. A test asks for what it needs and does not use `new`.
+
+There is no `BasePage` or `BaseClient`. The classes share only a one-line constructor, so a base class would add a layer without real reuse.
+
+**To add a page:** create a class in `tests/pages/` and add it to `tests/fixtures.ts`.
+
+**To add an API area:** create a client in `tests/clients/` and add it to `ApiClient`.
 
 ## UI or API
 
@@ -68,9 +85,9 @@ docker compose -p dspm-ui down -v
 
 ## Reuse between UI and API tests
 
-The UI and API tests use the `api` fixture from `tests/shared.ts`. It logs in and resets the data before each test. It resets again after the test, even if the test fails. They also share `waitForScan`, `log` and the comment text.
+The UI and API tests import `test` from `tests/fixtures.ts` and use the same `api` fixture. It logs in and resets the data before each test. It resets again after the test, even if the test fails. They also share the API clients, the logger and the comment text.
 
-`ApiClient` sends every request through one function. That function logs the result and throws a clear error for a failed request.
+Playwright creates a fixture only for a test that asks for it. An API test does not ask for a page object, so it does not open a browser.
 
 ## Locator strategy
 
@@ -80,7 +97,7 @@ The UI and API tests use the `api` fixture from `tests/shared.ts`. It logs in an
 
 The alert is found by its cell values (`Open` and `OFF`), not by its position. There are no CSS or XPath selectors.
 
-All locators are in `tests/ui/components.ts`. The tests call actions such as `drawer.changeStatus('Resolved')` and keep the checks.
+All locators are in `tests/pages/`. The tests call actions such as `drawer.changeStatus('Resolved')` and keep the checks.
 
 ## Known bug
 
@@ -88,7 +105,7 @@ The auto-remediation API test fails at its last assertion. The app re-detects a 
 
 ## Findings in the app
 
-These points came up during the work. They have no failing tests, because the task asks for only one failing test.
+These points came up during the work. They have no failing tests, because the first two look intentional in this mock app and the third is not visible through the API.
 
 | Finding | How it was seen | Possible fix |
 | --- | --- | --- |
@@ -96,7 +113,7 @@ These points came up during the work. They have no failing tests, because the ta
 | A disabled built-in policy still creates alerts | `policy_004` is disabled, but a scan creates an alert for it | Skip disabled policies in the scan |
 | Passwords are stored as plain text | `seed.ts` and `auth.routes.ts` save and compare the plain password | Store a password hash |
 
-Comments in the app code suggest that the first two are intentional in this mock app. In a real product, I would report all three.
+The app code has comments that support this for the first two. In a real product, I would report all three.
 
 ## Decisions and tradeoffs
 
@@ -104,8 +121,10 @@ Comments in the app code suggest that the first two are intentional in this mock
 | --- | --- | --- | --- |
 | One `tests/config.ts` | Each timeout has one name and one value | Values in each file | One more import in each file |
 | Cleanup in a fixture | It runs even if a test fails in the middle | `afterEach` in each file | The reset deletes all local data |
-| Component objects in one file | Tests stay short, and a UI change needs one fix | A page object for each page | An extra layer for a few UI tests |
-| Checks stay in the tests | The reader sees what the test proves | Checks inside components | Tests are a little longer |
+| One class for each page and API area | Each class is easy to find, read and extend | Two shared files with all the code | More files for a small suite |
+| Composition, no base classes | Each class shows all that it uses | `BasePage` and `BaseClient` | A one-line constructor repeats |
+| Objects come from fixtures | One place creates them, and only when needed | `new` in each test | The reader must know Playwright fixtures |
+| Checks stay in the tests | The reader sees what the test proves | Checks inside page objects | Tests are a little longer |
 | `expect.poll` for status | The test continues as soon as the status changes | Fixed sleeps | Many small requests |
 | Identical means same `policyId` and `assetId` | These fields identify the problem and the asset | Compare all fields | A new `assetId` for the same problem would not be found |
 | Real failure with a tag | The task does not allow `test.fail()` | `test.fail()` or `test.skip()` | The full run always ends with an error code |

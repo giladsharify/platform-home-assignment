@@ -1,4 +1,5 @@
-import { test, expect, findAlert, isIdentical, RESOLVED_COMMENT } from '../shared';
+import { test, expect } from '../fixtures';
+import { findAlert, isIdentical, RESOLVED_COMMENT } from '../utils/alerts';
 
 const knownBug = {
   type: 'known bug',
@@ -9,21 +10,21 @@ const details = { tag: '@known-bug', annotation: knownBug };
 
 test('auto-remediated alert is not re-detected by the next scan', details, async ({ api }, testInfo) => {
   const alert = await test.step('Scan and find an active alert with Auto Remediate ON', async () => {
-    const scan = await api.startScan();
-    await api.waitForScan(scan.id);
+    const scan = await api.scans.start();
+    await api.scans.waitForCompletion(scan.id);
     return findAlert(
-      await api.getAlerts(scan.id),
+      await api.scans.getAlerts(scan.id),
       'an OPEN or REMEDIATION_IN_PROGRESS alert with Auto Remediate ON',
       (a) => a.policySnapshot.autoRemediate && ['OPEN', 'REMEDIATION_IN_PROGRESS'].includes(a.status),
     );
   });
 
   await test.step('Wait until auto-remediation completes', async () => {
-    await api.waitForAlertStatus(alert.id, 'REMEDIATED_WAITING_FOR_CUSTOMER');
+    await api.alerts.waitForStatus(alert.id, 'REMEDIATED_WAITING_FOR_CUSTOMER');
   });
 
   await test.step('Verify in the audit that the system did the remediation', async () => {
-    const audit = await api.getAudit(alert.id); // newest first
+    const audit = await api.alerts.getAudit(alert.id); // newest first
     expect(audit.reverse().map((e) => `${e.actorType}: ${e.fromValue} -> ${e.toValue}`)).toEqual([
       'SYSTEM: OPEN -> REMEDIATION_IN_PROGRESS',
       'SYSTEM: REMEDIATION_IN_PROGRESS -> REMEDIATED_WAITING_FOR_CUSTOMER',
@@ -31,17 +32,17 @@ test('auto-remediated alert is not re-detected by the next scan', details, async
   });
 
   await test.step('Resolve the alert and add a comment', async () => {
-    await api.updateStatus(alert.id, 'RESOLVED');
-    await api.addComment(alert.id, RESOLVED_COMMENT);
-    const resolved = await api.getAlert(alert.id);
+    await api.alerts.updateStatus(alert.id, 'RESOLVED');
+    await api.alerts.addComment(alert.id, RESOLVED_COMMENT);
+    const resolved = await api.alerts.get(alert.id);
     expect(resolved.status).toBe('RESOLVED');
     expect(resolved.comments?.map((c) => c.message)).toContain(RESOLVED_COMMENT);
   });
 
   const secondScanAlerts = await test.step('Scan again', async () => {
-    const scan = await api.startScan();
-    await api.waitForScan(scan.id);
-    return api.getAlerts(scan.id);
+    const scan = await api.scans.start();
+    await api.scans.waitForCompletion(scan.id);
+    return api.scans.getAlerts(scan.id);
   });
 
   await test.step('Verify that no identical alert was created', async () => {

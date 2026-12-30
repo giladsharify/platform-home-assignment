@@ -1,4 +1,4 @@
-import { test, expect } from '../shared';
+import { test, expect } from '../fixtures';
 
 const customPolicy = {
   name: 'Test policy for GitHub',
@@ -13,16 +13,16 @@ const customPolicy = {
 };
 
 test('custom policy creates alerts only while it is enabled', async ({ api }) => {
-  const policy = await test.step('Create an enabled policy', () => api.createPolicy(customPolicy));
+  const policy = await test.step('Create an enabled policy', () => api.policies.create(customPolicy));
 
   await test.step('Scan: the enabled policy creates an alert', async () => {
-    const policyIds = (await api.runScan()).map((a) => a.policyId);
+    const policyIds = (await api.scans.run()).map((a) => a.policyId);
     expect(policyIds).toContain(policy.id);
   });
 
   await test.step('Disable the policy and scan: it creates no alert', async () => {
-    await api.setPolicyEnabled(policy.id, false);
-    const policyIds = (await api.runScan()).map((a) => a.policyId);
+    await api.policies.setEnabled(policy.id, false);
+    const policyIds = (await api.scans.run()).map((a) => a.policyId);
     expect(policyIds.length, 'the second scan should create alerts').toBeGreaterThan(0);
     expect(policyIds).not.toContain(policy.id);
   });

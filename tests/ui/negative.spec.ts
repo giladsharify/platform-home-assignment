@@ -1,22 +1,21 @@
-import { test, expect } from '../shared';
+import { test, expect } from '../fixtures';
 import { config } from '../config';
-import { AlertDrawer, AlertsTable, login, loginError, submitLogin } from './components';
 
-test('wrong password shows an error and stays on the login page', async ({ page }) => {
-  await submitLogin(page, config.username, 'wrong-password');
-  await expect(loginError(page)).toHaveText('Invalid username or password');
+test('wrong password shows an error and stays on the login page', async ({ page, loginPage }) => {
+  await loginPage.goto();
+  await loginPage.submit(config.username, 'wrong-password');
+  await expect(loginPage.error).toHaveText('Invalid username or password');
   await expect(page).toHaveURL(/login/);
 });
 
-test('Remediate button is disabled while the alert is Open', async ({ page, api }) => {
-  const alertsTable = new AlertsTable(page);
-  const drawer = new AlertDrawer(page);
+test('Remediate button is disabled while the alert is Open', async ({ api, loginPage, alertsPage }) => {
+  const { drawer } = alertsPage;
 
   await test.step('Create alerts and open one with status Open', async () => {
-    await api.runScan();
-    await login(page);
-    await alertsTable.goto();
-    await alertsTable.openAlert({ status: 'Open', autoRemediate: 'OFF' });
+    await api.scans.run();
+    await loginPage.login();
+    await alertsPage.goto();
+    await alertsPage.openAlert({ status: 'Open', autoRemediate: 'OFF' });
   });
 
   await test.step('Verify that Remediate is disabled and the reason is shown', async () => {

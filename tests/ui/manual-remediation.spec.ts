@@ -1,25 +1,32 @@
-import { test, expect, log, RESOLVED_COMMENT } from '../shared';
+import { test, expect } from '../fixtures';
 import { config } from '../config';
-import { AlertDrawer, AlertsTable, ResetDialog, login, startScan } from './components';
+import { RESOLVED_COMMENT } from '../utils/alerts';
+import { log } from '../utils/logger';
 
-test('analyst remediates and resolves an alert manually', async ({ page, api }) => {
-  const alertsTable = new AlertsTable(page);
-  const drawer = new AlertDrawer(page);
+test('analyst remediates and resolves an alert manually', async ({
+  api,
+  loginPage,
+  scansPage,
+  alertsPage,
+  resetDialog,
+}) => {
+  const { drawer } = alertsPage;
   const note = 'Encryption was enabled on the asset';
 
   await test.step('Log in', async () => {
-    await login(page);
+    await loginPage.login();
   });
 
   await test.step('Start a scan', async () => {
-    const scanId = await startScan(page);
+    await scansPage.goto();
+    const scanId = await scansPage.startScan();
     log('info', `UI started scan ${scanId}`);
-    await api.waitForScan(scanId);
+    await api.scans.waitForCompletion(scanId);
   });
 
   await test.step('Open an alert with status Open and Auto Remediate OFF', async () => {
-    await alertsTable.goto();
-    await alertsTable.openAlert({ status: 'Open', autoRemediate: 'OFF' });
+    await alertsPage.goto();
+    await alertsPage.openAlert({ status: 'Open', autoRemediate: 'OFF' });
     await expect(drawer.status).toHaveText('Open');
   });
 
@@ -50,8 +57,8 @@ test('analyst remediates and resolves an alert manually', async ({ page, api }) 
 
   await test.step('Reset Data', async () => {
     await drawer.close();
-    await new ResetDialog(page).reset();
-    await alertsTable.goto();
-    await expect(alertsTable.emptyMessage).toBeVisible();
+    await resetDialog.reset();
+    await alertsPage.goto();
+    await expect(alertsPage.emptyMessage).toBeVisible();
   });
 });

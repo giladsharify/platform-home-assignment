@@ -122,8 +122,10 @@ The UI tests take about 1 minute and the API tests about 3 minutes. The time cha
 └── tests/
     ├── config.ts                           # URLs, login and timeouts, read from .env
     ├── global-setup.ts                     # Checks that the app is ready before the run
-    ├── shared.ts                           # API client, api fixture, logging
-    ├── ui/components.ts                    # Alerts table, alert drawer, reset dialog
+    ├── fixtures.ts                         # Gives tests the API client and page objects
+    ├── clients/                            # API classes: HTTP, scans, alerts, policies
+    ├── pages/                              # UI classes: login, scans, alerts, drawer, reset
+    ├── utils/                              # Types, logger, alert helpers
     ├── ui/manual-remediation.spec.ts       # Manual remediation flow
     ├── ui/negative.spec.ts                 # Failed login, disabled Remediate button
     ├── api/auto-remediation.spec.ts        # Auto-remediation and rescan flow
