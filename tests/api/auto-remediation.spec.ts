@@ -1,4 +1,4 @@
-import { test, expect, findAlert, RESOLVED_COMMENT } from '../shared';
+import { test, expect, findAlert, isIdentical, RESOLVED_COMMENT } from '../shared';
 
 const knownDefect = {
   type: 'expected failure',
@@ -37,9 +37,7 @@ test('auto-remediated alert is not re-detected by the next scan', details, async
   });
 
   await test.step('Verify that no identical alert was created', async () => {
-    const identical = secondScanAlerts.filter(
-      (a) => a.policyId === alert.policyId && a.assetId === alert.assetId,
-    );
+    const identical = secondScanAlerts.filter((a) => isIdentical(a, alert));
     await testInfo.attach('remediated alert and identical alerts', {
       body: JSON.stringify({ remediated: alert, identical }, null, 2),
       contentType: 'application/json',

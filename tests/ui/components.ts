@@ -1,12 +1,20 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { config } from '../config';
 
-export async function login(page: Page) {
+export async function submitLogin(page: Page, username: string, password: string) {
   await page.goto('/login');
-  await page.getByLabel('Email Address').fill(config.username);
-  await page.getByLabel('Password').fill(config.password);
+  await page.getByLabel('Email Address').fill(username);
+  await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
+}
+
+export async function login(page: Page) {
+  await submitLogin(page, config.username, config.password);
   await expect(page).toHaveURL(/policies/);
+}
+
+export function loginError(page: Page) {
+  return page.getByRole('alert');
 }
 
 /** Starts a scan from the Scans page and returns its ID. */
@@ -48,6 +56,7 @@ export class AlertDrawer {
   readonly status: Locator;
   readonly assignee: Locator;
   readonly commentBox: Locator;
+  readonly remediateButton: Locator;
   private root: Locator;
 
   constructor(private page: Page) {
@@ -55,6 +64,7 @@ export class AlertDrawer {
     this.status = this.root.getByRole('button', { name: 'Change alert status' });
     this.assignee = this.root.getByRole('button', { name: 'Assign alert' });
     this.commentBox = this.root.getByLabel('Comment message');
+    this.remediateButton = this.root.getByRole('button', { name: 'Remediate', exact: true });
   }
 
   text(text: string) {
@@ -72,7 +82,7 @@ export class AlertDrawer {
   async remediate(note: string) {
     await this.expandRemediation();
     await this.root.getByLabel('Remediation note').fill(note);
-    await this.root.getByRole('button', { name: 'Remediate', exact: true }).click();
+    await this.remediateButton.click();
   }
 
   /** The app closes this section after Remediate, so wait until it is closed before the click. */

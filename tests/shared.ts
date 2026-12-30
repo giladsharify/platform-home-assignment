@@ -9,6 +9,7 @@ export type Alert = {
   assetId: string;
   status: string;
   policySnapshot: { autoRemediate: boolean };
+  assignedTo?: { id: string } | null;
   comments?: { message: string }[];
 };
 
@@ -24,6 +25,16 @@ export function findAlert(alerts: Alert[], expected: string, matches: (alert: Al
     (a) => `  ${a.id}: ${a.status}, Auto Remediate ${a.policySnapshot.autoRemediate ? 'ON' : 'OFF'}`,
   );
   throw new Error(`Expected ${expected}, but found:\n${actual.join('\n') || '  no alerts'}`);
+}
+
+/** Two alerts are identical if they report the same policy violation on the same asset. */
+export function isIdentical(a: Alert, b: Alert) {
+  return a.policyId === b.policyId && a.assetId === b.assetId;
+}
+
+/** Runs a scan and returns one of its OPEN alerts. */
+export async function createOpenAlert(api: ApiClient) {
+  return findAlert(await api.runScan(), 'an OPEN alert', (a) => a.status === 'OPEN');
 }
 
 export class ApiClient {
@@ -65,6 +76,13 @@ export class ApiClient {
     return this.call<{ id: string }>('POST', '/api/scans');
   }
 
+  /** Starts a scan, waits until it completes and returns its alerts. */
+  async runScan() {
+    const scan = await this.startScan();
+    await this.waitForScan(scan.id);
+    return this.getAlerts(scan.id);
+  }
+
   getAlerts(runId: string) {
     return this.call<Alert[]>('GET', `/api/alerts?runId=${runId}`);
   }
@@ -79,6 +97,26 @@ export class ApiClient {
 
   addComment(id: string, message: string) {
     return this.call('POST', `/api/alerts/${id}/comments`, { message });
+  }
+
+  assignTo(id: string, assignedToId: string) {
+    return this.call<Alert>('PATCH', `/api/alerts/${id}`, { assignedToId });
+  }
+
+  remediate(id: string) {
+    return this.call<Alert>('POST', `/api/alerts/${id}/remediate`);
+  }
+
+  getAudit(id: string) {
+    return this.call<{ fromValue: string; toValue: string }[]>('GET', `/api/alerts/${id}/audit`);
+  }
+
+  createPolicy(policy: object) {
+    return this.call<{ id: string }>('POST', '/api/policies', policy);
+  }
+
+  setPolicyEnabled(id: string, enabled: boolean) {
+    return this.call('PATCH', `/api/policies/${id}`, { enabled });
   }
 
   waitForScan(id: string) {

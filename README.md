@@ -97,8 +97,8 @@ If you already have a `.env` file, add `ADMIN_USERNAME` and `ADMIN_PASSWORD` fro
 ### Run
 
 ```bash
-npx playwright test --project=ui    # UI test: passes
-npx playwright test --project=api   # API tests: 3 pass, 1 fails on purpose
+npx playwright test --project=ui    # UI tests: 3 pass
+npx playwright test --project=api   # API tests: 9 pass, 1 fails on purpose
 npx playwright show-report          # HTML report of the last run
 ```
 
@@ -108,7 +108,7 @@ npx playwright show-report          # HTML report of the last run
 npx playwright test --grep-invert @expected-failure
 ```
 
-Each run takes about 20 seconds to 2 minutes, because the app uses random delays. Logs are printed in the terminal. A failed test also saves a trace, and a failed UI test saves a screenshot. You can open both from the report.
+The UI tests take about 1 minute and the API tests about 3 minutes. The time changes, because the app uses random delays. Logs are printed in the terminal. A failed test also saves a trace, and a failed UI test saves a screenshot. You can open both from the report.
 
 ### Test files
 
@@ -120,7 +120,11 @@ Each run takes about 20 seconds to 2 minutes, because the app uses random delays
     ├── shared.ts                           # API client, api fixture, logging
     ├── ui/components.ts                    # Alerts table, alert drawer, reset dialog
     ├── ui/manual-remediation.spec.ts       # Manual remediation flow
+    ├── ui/negative.spec.ts                 # Failed login, disabled Remediate button
     ├── api/auto-remediation.spec.ts        # Auto-remediation and rescan flow
+    ├── api/manual-rescan.spec.ts           # Rescan after a manual remediation
+    ├── api/alert-lifecycle.spec.ts         # Reopen path and audit
+    ├── api/policies.spec.ts                # Enabled and disabled custom policy
     └── api/negative.spec.ts                # Invalid requests are rejected
 ```
 

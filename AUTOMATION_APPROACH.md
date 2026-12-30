@@ -10,7 +10,11 @@
 | `tests/ui/components.ts` | Component objects: alerts table, alert drawer, reset dialog |
 | `tests/ui/manual-remediation.spec.ts` | Manual remediation flow, through the browser |
 | `tests/api/auto-remediation.spec.ts` | Auto-remediation and rescan flow, through REST |
-| `tests/api/negative.spec.ts` | Invalid requests: no token, invalid status change, empty comment |
+| `tests/ui/negative.spec.ts` | Failed login, and the disabled Remediate button |
+| `tests/api/manual-rescan.spec.ts` | Rescan after a manual remediation: the alert does not return |
+| `tests/api/alert-lifecycle.spec.ts` | Reopen path and audit records |
+| `tests/api/policies.spec.ts` | A custom policy creates alerts only while it is enabled |
+| `tests/api/negative.spec.ts` | Invalid requests: login, token, unknown ID, forbidden actions, empty comment |
 
 The tests run with one worker. See [Parallel execution](#parallel-execution) for the reason.
 
@@ -30,7 +34,7 @@ A scan takes 5-10 seconds and a remediation takes 10-50 seconds. There are no fi
 
 ## Parallel execution
 
-**The tests are not safe to run in parallel against one copy of the app.** With `--workers=2`, 3 of the 5 tests failed in about one second with `Scan not found`. A reset in one test deleted the scan of another test.
+**The tests are not safe to run in parallel against one copy of the app.** In an experiment with 5 tests and `--workers=2`, 3 tests failed in about one second with `Scan not found`. A reset in one test deleted the scan of another test.
 
 | Condition | State | Detail |
 | --- | --- | --- |
@@ -44,7 +48,7 @@ A scan takes 5-10 seconds and a remediation takes 10-50 seconds. There are no fi
 
 **Alternatives:**
 
-- **One copy of the app for each worker.** This is the real fix. Each worker needs its own Docker Compose project, ports and URL. It costs more memory and setup code, which is too much for 5 tests.
+- **One copy of the app for each worker.** This is the real fix. Each worker needs its own Docker Compose project, ports and URL. It costs more memory and setup code, which is too much for this small suite.
 - **Remove the reset from the API tests.** They could then share a database, but old alerts would collect there. The UI test would still need its own copy.
 
 **Available now, without code changes:** run the UI and API projects at the same time, each on its own copy of the app.
@@ -79,7 +83,7 @@ All locators are in `tests/ui/components.ts`. The tests call actions such as `dr
 
 ## Expected failure
 
-The auto-remediation API test fails at its last assertion. The app re-detects a resolved auto-remediated alert on purpose. The test does not use `test.fail()`, so the report shows the real defect. The tag `@expected-failure` and a note in the report tell the reader that this failure is known. The report also has a JSON attachment with the original alert and the identical alert.
+The auto-remediation API test fails at its last assertion. The app re-detects a resolved auto-remediated alert on purpose. The same check passes after a manual remediation (`manual-rescan.spec.ts`), so the defect is only in the auto-remediation flow. The test does not use `test.fail()`, so the report shows the real defect. The tag `@expected-failure` and a note in the report tell the reader that this failure is known. The report also has a JSON attachment with the original alert and the identical alert.
 
 ## Decisions and tradeoffs
 
@@ -87,7 +91,7 @@ The auto-remediation API test fails at its last assertion. The app re-detects a 
 | --- | --- | --- | --- |
 | One `tests/config.ts` | Each timeout has one name and one value | Values in each file | One more import in each file |
 | Cleanup in a fixture | It runs even if a test fails in the middle | `afterEach` in each file | The reset deletes all local data |
-| Component objects in one file | Tests stay short, and a UI change needs one fix | A page object for each page | An extra layer for one UI test |
+| Component objects in one file | Tests stay short, and a UI change needs one fix | A page object for each page | An extra layer for a few UI tests |
 | Checks stay in the tests | The reader sees what the test proves | Checks inside components | Tests are a little longer |
 | `expect.poll` for status | The test continues as soon as the status changes | Fixed sleeps | Many small requests |
 | Identical means same `policyId` and `assetId` | These fields identify the problem and the asset | Compare all fields | A new `assetId` for the same problem would not be found |
@@ -97,8 +101,8 @@ The auto-remediation API test fails at its last assertion. The app re-detects a 
 
 ## With more time
 
-- More negative API tests, for example an invalid assignee or an unknown alert ID.
-- UI tests for a failed login and for the Reopen flow.
+- Negative API tests for policies, for example a missing name or an invalid severity.
+- A UI test for the Reopen flow.
 - A CI pipeline that starts Docker, runs both projects and saves the report.
 - A separate database for each worker, so that tests can run in parallel.
 - A shorter simulated delay in test environments, for faster feedback.
