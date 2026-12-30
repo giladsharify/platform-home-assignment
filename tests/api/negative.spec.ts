@@ -1,11 +1,9 @@
-import { test, expect, type ApiClient } from '../shared';
+import { test, expect, findAlert, type ApiClient } from '../shared';
 
 async function createOpenAlert(api: ApiClient) {
   const scan = await api.startScan();
   await api.waitForScan(scan.id);
-  const alert = (await api.getAlerts(scan.id)).find((a) => a.status === 'OPEN');
-  if (!alert) throw new Error('No open alert was found');
-  return alert;
+  return findAlert(await api.getAlerts(scan.id), 'an OPEN alert', (a) => a.status === 'OPEN');
 }
 
 test.describe('invalid requests are rejected', () => {

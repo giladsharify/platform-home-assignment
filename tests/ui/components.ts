@@ -32,12 +32,15 @@ export class AlertsTable {
 
   /** Opens the first alert that matches both column values. */
   async openAlert({ status, autoRemediate }: { status: string; autoRemediate: 'ON' | 'OFF' }) {
-    await this.page
+    const row = this.page
       .getByRole('row')
       .filter({ has: this.page.getByRole('cell', { name: status, exact: true }) })
       .filter({ has: this.page.getByRole('cell', { name: autoRemediate, exact: true }) })
-      .first()
-      .click();
+      .first();
+    await expect(row, `table should have an alert: ${status}, Auto Remediate ${autoRemediate}`).toBeVisible({
+      timeout: config.timeouts.action,
+    });
+    await row.click();
   }
 }
 

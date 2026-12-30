@@ -16,6 +16,16 @@ export function log(level: 'info' | 'error', message: string) {
   console[level](`${new Date().toISOString()} [${level.toUpperCase()}] ${message}`);
 }
 
+/** Returns the first alert that matches. If there is none, the error lists the alerts that exist. */
+export function findAlert(alerts: Alert[], expected: string, matches: (alert: Alert) => boolean) {
+  const alert = alerts.find(matches);
+  if (alert) return alert;
+  const actual = alerts.map(
+    (a) => `  ${a.id}: ${a.status}, Auto Remediate ${a.policySnapshot.autoRemediate ? 'ON' : 'OFF'}`,
+  );
+  throw new Error(`Expected ${expected}, but found:\n${actual.join('\n') || '  no alerts'}`);
+}
+
 export class ApiClient {
   private token = '';
 
@@ -24,8 +34,9 @@ export class ApiClient {
   private async call<T>(method: string, path: string, data?: object, quiet = false): Promise<T> {
     const headers = this.token ? { Authorization: `Bearer ${this.token}` } : undefined;
     const response = await this.request.fetch(path, { method, headers, data }).catch((error) => {
-      log('error', `${method} ${path} -> no response`);
-      throw error;
+      const message = `${method} ${path} -> no response. Is the app running? (docker compose up -d)`;
+      log('error', message);
+      throw new Error(`${message}\n${error.message}`);
     });
     const summary = `${method} ${path} -> ${response.status()}`;
     if (!response.ok()) {
@@ -100,7 +111,7 @@ export class ApiClient {
           lastStatus = status;
           return status;
         },
-        { message: `${name} becomes ${expected}`, ...options },
+        { message: `${name} should become ${expected}`, ...options },
       )
       .toBe(expected);
   }

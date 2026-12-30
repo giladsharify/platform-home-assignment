@@ -1,4 +1,4 @@
-import { test, expect, RESOLVED_COMMENT } from '../shared';
+import { test, expect, findAlert, RESOLVED_COMMENT } from '../shared';
 
 const knownDefect = {
   type: 'expected failure',
@@ -9,11 +9,11 @@ test('auto-remediated alert is not re-detected by the next scan', { annotation: 
   const alert = await test.step('Scan and find an active alert with Auto Remediate ON', async () => {
     const scan = await api.startScan();
     await api.waitForScan(scan.id);
-    const found = (await api.getAlerts(scan.id)).find(
+    return findAlert(
+      await api.getAlerts(scan.id),
+      'an OPEN or REMEDIATION_IN_PROGRESS alert with Auto Remediate ON',
       (a) => a.policySnapshot.autoRemediate && ['OPEN', 'REMEDIATION_IN_PROGRESS'].includes(a.status),
     );
-    if (!found) throw new Error('No active alert with Auto Remediate ON was found');
-    return found;
   });
 
   await test.step('Wait until auto-remediation completes', async () => {
