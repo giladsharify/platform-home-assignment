@@ -100,7 +100,10 @@ If you already have a `.env` file, add `ADMIN_USERNAME` and `ADMIN_PASSWORD` fro
 npx playwright test --project=ui    # UI tests: 3 pass
 npx playwright test --project=api   # API tests: 9 pass, 1 fails on purpose
 npx playwright show-report          # HTML report of the last run
+npx tsc                             # Type check of the tests
 ```
+
+**Note:** `npm run test:ui` does not run the UI tests. It opens the Playwright UI mode, a tool to run and debug tests by hand.
 
 **The auto-remediation API test must fail.** It fails at the last step because the app re-detects a resolved alert. The report shows it with the tag `@expected-failure`. To run only the tests that must pass:
 
@@ -114,6 +117,7 @@ The UI tests take about 1 minute and the API tests about 3 minutes. The time cha
 
 ```
 ├── playwright.config.ts                    # ui and api projects, report, timeouts
+├── tsconfig.json                           # TypeScript settings for the tests
 ├── AUTOMATION_APPROACH.md                  # Design and tradeoffs
 └── tests/
     ├── config.ts                           # URLs, login and timeouts, read from .env

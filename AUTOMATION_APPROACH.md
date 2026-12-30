@@ -85,6 +85,18 @@ All locators are in `tests/ui/components.ts`. The tests call actions such as `dr
 
 The auto-remediation API test fails at its last assertion. The app re-detects a resolved auto-remediated alert on purpose. The same check passes after a manual remediation (`manual-rescan.spec.ts`), so the defect is only in the auto-remediation flow. The test does not use `test.fail()`, so the report shows the real defect. The tag `@expected-failure` and a note in the report tell the reader that this failure is known. The report also has a JSON attachment with the original alert and the identical alert.
 
+## Findings in the app
+
+These points came up during the work. They have no failing tests, because the task describes only one expected failure.
+
+| Finding | How it was seen | Possible fix |
+| --- | --- | --- |
+| The API accepts any Bearer token that is not empty | `GET /api/alerts` with a fake token returns 200 | Check the token on the server |
+| A disabled built-in policy still creates alerts | `policy_004` is disabled, but a scan creates an alert for it | Skip disabled policies in the scan |
+| Passwords are stored as plain text | `seed.ts` and `auth.routes.ts` save and compare the plain password | Store a password hash |
+
+Comments in the app code suggest that the first two are intentional in this mock app. In a real product, I would report all three.
+
 ## Decisions and tradeoffs
 
 | Decision | Why | Alternative | Tradeoff |
