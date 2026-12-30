@@ -105,13 +105,13 @@ npx tsc                             # Type check of the tests
 
 **Note:** `npm run test:ui` does not run the UI tests. It opens the Playwright UI mode, a tool to run and debug tests by hand.
 
-**The auto-remediation API test must fail.** It fails at the last step because the app re-detects a resolved alert. The report shows it with the tag `@expected-failure`. To run only the tests that must pass:
+**The auto-remediation API test must fail.** It fails at the last step because the app re-detects a resolved alert. The report shows it with the tag `@known-bug`. To run only the tests that must pass:
 
 ```bash
-npx playwright test --grep-invert @expected-failure
+npx playwright test --grep-invert @known-bug
 ```
 
-The UI tests take about 1 minute and the API tests about 3 minutes. The time changes, because the app uses random delays. Logs are printed in the terminal. A failed test also saves a trace, and a failed UI test saves a screenshot. You can open both from the report.
+The UI tests take about 1 minute and the API tests about 3 minutes. The time changes, because the app uses random delays. Before the tests, the run checks that the app is ready. If it is not, the run stops with one clear message. Logs are printed in the terminal. A failed test also saves a trace, and a failed UI test saves a screenshot. You can open both from the report.
 
 ### Test files
 
@@ -121,6 +121,7 @@ The UI tests take about 1 minute and the API tests about 3 minutes. The time cha
 ├── AUTOMATION_APPROACH.md                  # Design and tradeoffs
 └── tests/
     ├── config.ts                           # URLs, login and timeouts, read from .env
+    ├── global-setup.ts                     # Checks that the app is ready before the run
     ├── shared.ts                           # API client, api fixture, logging
     ├── ui/components.ts                    # Alerts table, alert drawer, reset dialog
     ├── ui/manual-remediation.spec.ts       # Manual remediation flow

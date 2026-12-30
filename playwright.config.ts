@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { config } from './tests/config';
 
 export default defineConfig({
+  globalSetup: './tests/global-setup.ts',
   timeout: config.timeouts.test,
   // Tests share one database, and reset deletes all data.
   workers: 1,

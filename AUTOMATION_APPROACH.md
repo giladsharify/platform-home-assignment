@@ -6,6 +6,7 @@
 | --- | --- |
 | `playwright.config.ts` | Two projects, `ui` and `api`, that run independently |
 | `tests/config.ts` | URLs, login and timeouts, in one place |
+| `tests/global-setup.ts` | Checks the API health once, before all tests |
 | `tests/shared.ts` | API client, `api` fixture, logging and shared data |
 | `tests/ui/components.ts` | Component objects: alerts table, alert drawer, reset dialog |
 | `tests/ui/manual-remediation.spec.ts` | Manual remediation flow, through the browser |
@@ -83,7 +84,7 @@ All locators are in `tests/ui/components.ts`. The tests call actions such as `dr
 
 ## Expected failure
 
-The auto-remediation API test fails at its last assertion. The app re-detects a resolved auto-remediated alert on purpose. The same check passes after a manual remediation (`manual-rescan.spec.ts`), so the defect is only in the auto-remediation flow. The test does not use `test.fail()`, so the report shows the real defect. The tag `@expected-failure` and a note in the report tell the reader that this failure is known. The report also has a JSON attachment with the original alert and the identical alert.
+The auto-remediation API test fails at its last assertion. The app re-detects a resolved auto-remediated alert on purpose. The same check passes after a manual remediation (`manual-rescan.spec.ts`), so the defect is only in the auto-remediation flow. The test does not use `test.fail()`, so the report shows the real defect. The tag `@known-bug` and a note in the report tell the reader that this failure is known. The report also has a JSON attachment with the original alert and the identical alert.
 
 ## Findings in the app
 
@@ -109,6 +110,7 @@ Comments in the app code suggest that the first two are intentional in this mock
 | Identical means same `policyId` and `assetId` | These fields identify the problem and the asset | Compare all fields | A new `assetId` for the same problem would not be found |
 | Real failure with a tag | The task does not allow `test.fail()` | `test.fail()` or `test.skip()` | The full run always ends with an error code |
 | `console` log and HTML report | No new dependency | A logging library or a custom reporter | No log levels or log files |
+| Health check before the run | One clear message if the app is not running | Let each test fail | One more request for each run |
 | One worker | See [Parallel execution](#parallel-execution) | One app copy for each worker | A slower run |
 
 ## With more time

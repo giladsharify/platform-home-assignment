@@ -1,11 +1,11 @@
 import { test, expect, findAlert, isIdentical, RESOLVED_COMMENT } from '../shared';
 
-const knownDefect = {
-  type: 'expected failure',
+const knownBug = {
+  type: 'known bug',
   description: 'The app re-detects a resolved auto-remediated alert on purpose. The last step must fail.',
 };
 
-const details = { tag: '@expected-failure', annotation: knownDefect };
+const details = { tag: '@known-bug', annotation: knownBug };
 
 test('auto-remediated alert is not re-detected by the next scan', details, async ({ api }, testInfo) => {
   const alert = await test.step('Scan and find an active alert with Auto Remediate ON', async () => {

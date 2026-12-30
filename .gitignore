@@ -39,3 +39,4 @@ playwright-report/
 # Local only
 *.pdf
 CLAUDE.md
+explain.html
