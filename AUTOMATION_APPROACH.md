@@ -82,13 +82,13 @@ The alert is found by its cell values (`Open` and `OFF`), not by its position. T
 
 All locators are in `tests/ui/components.ts`. The tests call actions such as `drawer.changeStatus('Resolved')` and keep the checks.
 
-## Expected failure
+## Known bug
 
 The auto-remediation API test fails at its last assertion. The app re-detects a resolved auto-remediated alert on purpose. The same check passes after a manual remediation (`manual-rescan.spec.ts`), so the defect is only in the auto-remediation flow. The test does not use `test.fail()`, so the report shows the real defect. The tag `@known-bug` and a note in the report tell the reader that this failure is known. The report also has a JSON attachment with the original alert and the identical alert.
 
 ## Findings in the app
 
-These points came up during the work. They have no failing tests, because the task describes only one expected failure.
+These points came up during the work. They have no failing tests, because the task asks for only one failing test.
 
 | Finding | How it was seen | Possible fix |
 | --- | --- | --- |
