@@ -83,6 +83,13 @@ npx playwright test --project=ui --output=/tmp/dspm-ui/results
 docker compose -p dspm-ui down -v
 ```
 
+## Stability
+
+- **Status, not time:** the tests wait for a status, so the random delays of the app do not make them flaky.
+- **No retries:** a retry can hide an unstable test. A failure stays visible, with a trace.
+- **What I would measure with more time:** the pass rate and the duration of each test over many runs, and the flaky rate: how often a test gives different results on the same code.
+- **What a larger suite needs:** one copy of the app for each worker. See [Parallel execution](#parallel-execution).
+
 ## Reuse between UI and API tests
 
 The UI and API tests import `test` from `tests/fixtures.ts` and use the same `api` fixture. It logs in and resets the data before each test. It resets again after the test, even if the test fails. They also share the API clients, the logger and the comment text.

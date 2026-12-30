@@ -2,6 +2,16 @@
 
 A deliberate automation testing target application for Full-Stack Automation Engineer assessments.
 
+## Automation Solution
+
+A Playwright and TypeScript test framework for this portal: 3 UI tests and 10 API tests, with shared API clients, page objects and fixtures.
+
+- **Run:** see [Automated Tests](#automated-tests).
+- **Expected result:** 12 tests pass and 1 fails on purpose (`@known-bug`), as the assignment requires.
+- **Design and tradeoffs:** see [Automation Approach](AUTOMATION_APPROACH.md).
+
+---
+
 ## Quick Start
 
 ### Prerequisites
@@ -11,12 +21,12 @@ A deliberate automation testing target application for Full-Stack Automation Eng
 ### Start the Application
 
 ```bash
-docker compose up -d
+docker compose up -d --wait
 ```
 
 ### Verify Installation
 
-Wait ~10 seconds for containers to start, then run:
+The command returns when the containers are ready. Then run:
 
 ```bash
 ./scripts/healthcheck.sh
