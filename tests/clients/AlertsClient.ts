@@ -1,5 +1,5 @@
 import { config } from '../config';
-import type { Alert, AuditEvent } from '../utils/types';
+import type { Alert, AlertStatus, AuditEvent } from '../utils/types';
 import type { HttpClient } from './HttpClient';
 
 /** Reads and changes one alert. */
@@ -10,7 +10,7 @@ export class AlertsClient {
     return this.http.get<Alert>(`/api/alerts/${id}`);
   }
 
-  updateStatus(id: string, status: string) {
+  updateStatus(id: string, status: AlertStatus) {
     return this.http.patch<Alert>(`/api/alerts/${id}`, { status });
   }
 
@@ -30,7 +30,7 @@ export class AlertsClient {
     return this.http.get<AuditEvent[]>(`/api/alerts/${id}/audit`);
   }
 
-  waitForStatus(id: string, status: string) {
+  waitForStatus(id: string, status: AlertStatus) {
     return this.http.waitForStatus(`alert ${id}`, `/api/alerts/${id}`, status, {
       intervals: [config.pollIntervals.remediation],
       timeout: config.timeouts.remediation,

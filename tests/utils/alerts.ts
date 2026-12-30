@@ -1,3 +1,4 @@
+import type { ApiClient } from '../clients/ApiClient';
 import type { Alert } from './types';
 
 export const RESOLVED_COMMENT = 'Remediation verified successfully and issue is resolved';
@@ -15,4 +16,9 @@ export function findAlert(alerts: Alert[], expected: string, matches: (alert: Al
 /** Two alerts are identical if they report the same policy violation on the same asset. */
 export function isIdentical(a: Alert, b: Alert) {
   return a.policyId === b.policyId && a.assetId === b.assetId;
+}
+
+/** Runs a scan and returns one of its OPEN alerts. */
+export async function createOpenAlert(api: ApiClient) {
+  return findAlert(await api.scans.run(), 'an OPEN alert', (a) => a.status === 'OPEN');
 }

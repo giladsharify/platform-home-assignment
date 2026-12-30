@@ -1,8 +1,8 @@
 import { test, expect } from '../fixtures';
-import { isIdentical } from '../utils/alerts';
+import { createOpenAlert, isIdentical } from '../utils/alerts';
 
 test('manually remediated alert is not re-detected by the next scan', async ({ api }) => {
-  const alert = await test.step('Create an OPEN alert', () => api.scans.createOpenAlert());
+  const alert = await test.step('Create an OPEN alert', () => createOpenAlert(api));
 
   await test.step('Remediate and resolve the alert', async () => {
     await api.alerts.updateStatus(alert.id, 'IN_PROGRESS');

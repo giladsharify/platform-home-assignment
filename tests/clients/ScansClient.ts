@@ -1,5 +1,4 @@
 import { config } from '../config';
-import { findAlert } from '../utils/alerts';
 import type { Alert } from '../utils/types';
 import type { HttpClient } from './HttpClient';
 
@@ -27,10 +26,5 @@ export class ScansClient {
     const scan = await this.start();
     await this.waitForCompletion(scan.id);
     return this.getAlerts(scan.id);
-  }
-
-  /** Runs a scan and returns one of its OPEN alerts. */
-  async createOpenAlert() {
-    return findAlert(await this.run(), 'an OPEN alert', (a) => a.status === 'OPEN');
   }
 }

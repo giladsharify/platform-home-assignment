@@ -10,10 +10,8 @@ const details = { tag: '@known-bug', annotation: knownBug };
 
 test('auto-remediated alert is not re-detected by the next scan', details, async ({ api }, testInfo) => {
   const alert = await test.step('Scan and find an active alert with Auto Remediate ON', async () => {
-    const scan = await api.scans.start();
-    await api.scans.waitForCompletion(scan.id);
     return findAlert(
-      await api.scans.getAlerts(scan.id),
+      await api.scans.run(),
       'an OPEN or REMEDIATION_IN_PROGRESS alert with Auto Remediate ON',
       (a) => a.policySnapshot.autoRemediate && ['OPEN', 'REMEDIATION_IN_PROGRESS'].includes(a.status),
     );
@@ -39,11 +37,7 @@ test('auto-remediated alert is not re-detected by the next scan', details, async
     expect(resolved.comments?.map((c) => c.message)).toContain(RESOLVED_COMMENT);
   });
 
-  const secondScanAlerts = await test.step('Scan again', async () => {
-    const scan = await api.scans.start();
-    await api.scans.waitForCompletion(scan.id);
-    return api.scans.getAlerts(scan.id);
-  });
+  const secondScanAlerts = await test.step('Scan again', () => api.scans.run());
 
   await test.step('Verify that no identical alert was created', async () => {
     const identical = secondScanAlerts.filter((a) => isIdentical(a, alert));

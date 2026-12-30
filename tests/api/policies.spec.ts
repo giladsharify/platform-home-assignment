@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures';
+import type { Policy } from '../utils/types';
 
-const customPolicy = {
+const customPolicy: Policy = {
   name: 'Test policy for GitHub',
   severity: 'LOW',
   enabled: true,

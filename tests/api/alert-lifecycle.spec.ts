@@ -1,10 +1,11 @@
 import { test, expect } from '../fixtures';
+import { createOpenAlert } from '../utils/alerts';
 
 test('resolved alert can be reopened, and the audit records each status change', async ({ api }) => {
-  const alert = await test.step('Create an OPEN alert', () => api.scans.createOpenAlert());
+  const alert = await test.step('Create an OPEN alert', () => createOpenAlert(api));
 
   await test.step('Change the status along the reopen path', async () => {
-    for (const status of ['IN_PROGRESS', 'RESOLVED', 'REOPEN', 'IN_PROGRESS']) {
+    for (const status of ['IN_PROGRESS', 'RESOLVED', 'REOPEN', 'IN_PROGRESS'] as const) {
       expect((await api.alerts.updateStatus(alert.id, status)).status).toBe(status);
     }
   });

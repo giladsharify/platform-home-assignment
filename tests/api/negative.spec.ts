@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures';
 import { config } from '../config';
+import { createOpenAlert } from '../utils/alerts';
 
 test.describe('invalid requests are rejected', () => {
   test('request without a token returns 401', async ({ request }) => {
@@ -8,7 +9,7 @@ test.describe('invalid requests are rejected', () => {
   });
 
   test('status change from OPEN to RESOLVED returns 400', async ({ api }) => {
-    const alert = await api.scans.createOpenAlert();
+    const alert = await createOpenAlert(api);
     await expect(api.alerts.updateStatus(alert.id, 'RESOLVED')).rejects.toThrow(
       /400.*Invalid status transition from OPEN to RESOLVED/,
     );
@@ -16,7 +17,7 @@ test.describe('invalid requests are rejected', () => {
   });
 
   test('empty comment returns 400', async ({ api }) => {
-    const alert = await api.scans.createOpenAlert();
+    const alert = await createOpenAlert(api);
     await expect(api.alerts.addComment(alert.id, '   ')).rejects.toThrow(/400.*Message is required/);
     expect((await api.alerts.get(alert.id)).comments).toEqual([]);
   });
@@ -40,7 +41,7 @@ test.describe('invalid requests are rejected', () => {
   });
 
   test('forbidden actions on an OPEN alert return 400 and do not change it', async ({ api }) => {
-    const alert = await api.scans.createOpenAlert();
+    const alert = await createOpenAlert(api);
     await expect(api.alerts.remediate(alert.id)).rejects.toThrow(/400.*Cannot remediate alert in status OPEN/);
     await expect(api.alerts.updateStatus(alert.id, 'REMEDIATION_IN_PROGRESS')).rejects.toThrow(
       /400.*can only be set via the remediate action/,
