@@ -21,7 +21,7 @@ export class ApiClient {
 
   constructor(private request: APIRequestContext) {}
 
-  private async call<T>(method: string, path: string, data?: object): Promise<T> {
+  private async call<T>(method: string, path: string, data?: object, quiet = false): Promise<T> {
     const headers = this.token ? { Authorization: `Bearer ${this.token}` } : undefined;
     const response = await this.request.fetch(path, { method, headers, data }).catch((error) => {
       log('error', `${method} ${path} -> no response`);
@@ -33,7 +33,7 @@ export class ApiClient {
       log('error', message);
       throw new Error(message);
     }
-    log('info', summary);
+    if (!quiet) log('info', summary);
     return response.json();
   }
 
@@ -70,24 +70,39 @@ export class ApiClient {
     return this.call('POST', `/api/alerts/${id}/comments`, { message });
   }
 
-  async waitForScan(id: string) {
-    await expect
-      .poll(async () => (await this.call<{ status: string }>('GET', `/api/scans/${id}`)).status, {
-        message: `scan ${id} completes`,
-        intervals: [config.pollIntervals.scan],
-        timeout: config.timeouts.scan,
-      })
-      .toBe('COMPLETED');
+  waitForScan(id: string) {
+    return this.waitForStatus(`scan ${id}`, `/api/scans/${id}`, 'COMPLETED', {
+      intervals: [config.pollIntervals.scan],
+      timeout: config.timeouts.scan,
+    });
   }
 
-  async waitForAlertStatus(id: string, status: string) {
+  waitForAlertStatus(id: string, status: string) {
+    return this.waitForStatus(`alert ${id}`, `/api/alerts/${id}`, status, {
+      intervals: [config.pollIntervals.remediation],
+      timeout: config.timeouts.remediation,
+    });
+  }
+
+  // Logs only when the status changes, to keep the report short.
+  private async waitForStatus(
+    name: string,
+    path: string,
+    expected: string,
+    options: { intervals: number[]; timeout: number },
+  ) {
+    let lastStatus = '';
     await expect
-      .poll(async () => (await this.getAlert(id)).status, {
-        message: `alert ${id} becomes ${status}`,
-        intervals: [config.pollIntervals.remediation],
-        timeout: config.timeouts.remediation,
-      })
-      .toBe(status);
+      .poll(
+        async () => {
+          const { status } = await this.call<{ status: string }>('GET', path, undefined, true);
+          if (status !== lastStatus) log('info', `${name} is ${status}`);
+          lastStatus = status;
+          return status;
+        },
+        { message: `${name} becomes ${expected}`, ...options },
+      )
+      .toBe(expected);
   }
 }
 

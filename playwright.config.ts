@@ -6,7 +6,11 @@ export default defineConfig({
   // Tests share one database, and reset deletes all data.
   workers: 1,
   reporter: [['list'], ['html', { open: 'never' }]],
-  use: { trace: 'retain-on-failure', actionTimeout: config.timeouts.action },
+  use: {
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    actionTimeout: config.timeouts.action,
+  },
   projects: [
     { name: 'ui', testDir: './tests/ui', use: { ...devices['Desktop Chrome'], baseURL: config.webUrl } },
     { name: 'api', testDir: './tests/api', use: { baseURL: config.apiUrl } },
